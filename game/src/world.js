@@ -246,9 +246,12 @@ export class World {
   }
 
   draw(ctx) {
-    for (const b of this.ebullets) b.draw(ctx);
-    for (const e of this.enemies) e.draw(ctx);
-    for (const b of this.bullets) b.draw(ctx);
-    if (this.player.alive) this.player.draw(ctx);
+    // Before the first reset the world is empty (the menu screen), so the player is null.
+    if (this.player) {
+      for (const b of this.ebullets) b.draw(ctx);
+      for (const e of this.enemies) e.draw(ctx);
+      for (const b of this.bullets) b.draw(ctx);
+      if (this.player.alive) this.player.draw(ctx);
+    }
   }
 }
