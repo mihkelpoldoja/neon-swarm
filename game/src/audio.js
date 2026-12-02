@@ -8,7 +8,7 @@ export class AudioFX {
     this.ctx = null;
     this.muted = false;
     this._master = null;
-    this._noise = null;
+    this._noiseBuffer = null;
   }
 
   // Called from a real user gesture (click / keypress) before the game starts.
@@ -20,7 +20,7 @@ export class AudioFX {
       this._master = this.ctx.createGain();
       this._master.gain.value = this.muted ? 0 : 0.32;
       this._master.connect(this.ctx.destination);
-      this._noise = this._makeNoiseBuffer();
+      this._noiseBuffer = this._makeNoiseBuffer();
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   }
@@ -57,10 +57,10 @@ export class AudioFX {
   }
 
   _noise(dur, gain, filterFreq, delay = 0) {
-    if (!this.ctx || !this._master || !this._noise) return;
+    if (!this.ctx || !this._master || !this._noiseBuffer) return;
     const t0 = this.ctx.currentTime + delay;
     const src = this.ctx.createBufferSource();
-    src.buffer = this._noise;
+    src.buffer = this._noiseBuffer;
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(filterFreq, t0);
