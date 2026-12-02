@@ -46,6 +46,17 @@ export class World {
     this.startWave(wave);
   }
 
+  // Empty the arena back to a blank field (used when the player leaves the game over
+  // screen for the menu): no player, no enemies, no bullets.
+  clearScene() {
+    this.enemies.length = 0;
+    this.bullets.length = 0;
+    this.ebullets.length = 0;
+    this.player = null;
+    this.state = null;
+    this.toSpawn = 0;
+  }
+
   startWave(wave) {
     this.state.wave = wave;
     // Escalating enemy budget: more enemies, and a heavier mix, each wave.

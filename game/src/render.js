@@ -158,9 +158,50 @@ export class Renderer {
     ctx.restore();
   }
 
-  gameOver(ctx, w, h, state, best) {
+  // Where the game-over screen's YES / NO buttons sit, shared with main.js for hit-testing.
+  gameOverButtons(w, h) {
+    const bw = 150;
+    const bh = 52;
+    const gap = 28;
+    const x = w / 2 - (bw * 2 + gap) / 2;
+    const y = h / 2 + 104;
+    return {
+      yes: { x, y, w: bw, h: bh },
+      no: { x: x + bw + gap, y, w: bw, h: bh },
+    };
+  }
+
+  _button(ctx, r, label, base, mouse) {
+    const over = mouse && mouse.x >= r.x && mouse.x <= r.x + r.w && mouse.y >= r.y && mouse.y <= r.y + r.h;
+    const radius = 10;
+    const { x, y, w, h } = r;
     ctx.save();
-    ctx.fillStyle = 'rgba(5, 8, 18, 0.7)';
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+    ctx.fillStyle = over ? base : 'rgba(255, 255, 255, 0.06)';
+    ctx.strokeStyle = over ? '#ffffff' : base;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = base;
+    ctx.shadowBlur = over ? 22 : 10;
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = over ? '#050510' : base;
+    ctx.font = 'bold 24px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + w / 2, y + h / 2 + 1);
+    ctx.restore();
+  }
+
+  gameOver(ctx, w, h, state, best, mouse) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(5, 8, 18, 0.72)';
     ctx.fillRect(0, 0, w, h);
 
     ctx.textAlign = 'center';
@@ -169,19 +210,23 @@ export class Renderer {
     ctx.fillStyle = '#ff5a7a';
     ctx.shadowColor = '#ff2244';
     ctx.shadowBlur = 30;
-    ctx.fillText('GAME OVER', w / 2, h / 2 - 90);
+    ctx.fillText('GAME OVER', w / 2, h / 2 - 112);
     ctx.shadowBlur = 0;
 
     ctx.font = 'bold 26px "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = '#eaffff';
-    ctx.fillText('FINAL SCORE  ' + state.score, w / 2, h / 2 - 8);
+    ctx.fillText('FINAL SCORE  ' + state.score, w / 2, h / 2 - 34);
     ctx.font = '16px "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = 'rgba(200, 225, 240, 0.9)';
-    ctx.fillText('BEST  ' + best + (state.newBest ? '   (NEW BEST!)' : ''), w / 2, h / 2 + 34);
+    ctx.fillText('BEST  ' + best + (state.newBest ? '   (NEW BEST!)' : ''), w / 2, h / 2 + 4);
 
     ctx.font = '18px "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = '#8be0ff';
-    ctx.fillText('Reached wave ' + state.wave + '   ·   press R or click to restart', w / 2, h / 2 + 92);
+    ctx.fillText('Play again?', w / 2, h / 2 + 56);
     ctx.restore();
+
+    const b = this.gameOverButtons(w, h);
+    this._button(ctx, b.yes, 'YES', '#4dff88', mouse);
+    this._button(ctx, b.no, 'NO', '#ff5a7a', mouse);
   }
 }

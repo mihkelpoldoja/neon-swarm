@@ -22,7 +22,6 @@ let W = 0;
 let H = 0;
 let mode = 'menu'; // 'menu' | 'playing' | 'over'
 let best = loadBest();
-let prevMouseDown = false;
 let overCooldown = 0;
 let last = performance.now();
 
@@ -77,8 +76,14 @@ function endGame(state) {
   }
 }
 
-function clicked() {
-  return input.mouse.down && !prevMouseDown;
+function inRect(px, py, r) {
+  return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+}
+
+function goToMenu() {
+  world.clearScene();
+  particles.clear();
+  mode = 'menu';
 }
 
 function update(dt) {
@@ -87,15 +92,24 @@ function update(dt) {
   }
 
   if (mode === 'menu') {
-    if (input.consume('Space') || input.consume('Enter') || clicked()) {
+    if (input.consume('Space') || input.consume('Enter') || input.consumeClick()) {
       startGame();
     }
   } else if (mode === 'playing') {
     world.update(dt, input, input.mouse);
   } else if (mode === 'over') {
     if (overCooldown > 0) overCooldown -= dt;
-    if (overCooldown <= 0 && (input.consume('KeyR') || clicked())) {
-      startGame();
+    if (overCooldown <= 0) {
+      if (input.consume('KeyR') || input.consume('Enter')) {
+        startGame();
+        return;
+      }
+      const click = input.consumeClick();
+      if (click) {
+        const b = renderer.gameOverButtons(W, H);
+        if (inRect(click.x, click.y, b.yes)) startGame();
+        else if (inRect(click.x, click.y, b.no)) goToMenu();
+      }
     }
   }
 }
@@ -118,7 +132,7 @@ function draw() {
   if (mode === 'menu') {
     renderer.overlay(ctx, W, H, 'NEON SWARM', 'Move: WASD / arrows   Aim: mouse   Fire: hold click or Space   ·   Press Space to start', '#35e6ff');
   } else if (mode === 'over') {
-    renderer.gameOver(ctx, W, H, world.state, best);
+    renderer.gameOver(ctx, W, H, world.state, best, input.mouse);
   }
 }
 
@@ -133,7 +147,6 @@ function frame(now) {
   particles.update(dt);
   draw();
 
-  prevMouseDown = input.mouse.down;
   input.endFrame();
   requestAnimationFrame(frame);
 }

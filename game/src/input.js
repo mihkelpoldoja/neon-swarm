@@ -8,6 +8,7 @@ export class Input {
     this.keys = new Set();
     this.mouse = { x: 0, y: 0, down: false, inside: false };
     this.justPressed = new Set();
+    this.click = null; // the last left-click this frame, with its position
     this._listeners = [];
 
     const on = (target, type, fn, opts) => {
@@ -39,7 +40,12 @@ export class Input {
       this.mouse.down = false;
     });
     on(window, 'mousedown', (e) => {
-      if (e.button === 0) this.mouse.down = true;
+      if (e.button === 0) {
+        this.mouse.down = true;
+        this.mouse.x = e.clientX;
+        this.mouse.y = e.clientY;
+        this.click = { x: e.clientX, y: e.clientY };
+      }
     });
     on(window, 'mouseup', (e) => {
       if (e.button === 0) this.mouse.down = false;
@@ -78,6 +84,13 @@ export class Input {
 
   get mutePressed() {
     return this.keys.has('KeyM');
+  }
+
+  // The last left-click of this frame, with its screen position, consumed once.
+  consumeClick() {
+    const c = this.click;
+    this.click = null;
+    return c;
   }
 
   // "Just pressed" edges, consumed once per frame.
