@@ -121,6 +121,7 @@ export class Enemy {
     this.speed = cfg.speed * (1 + (wave - 1) * 0.06);
     this.fireCooldown = 1.2 + Math.random() * 0.8;
     this.flash = 0;
+    this.time = 0;
   }
 
   hit(damage) {
@@ -132,6 +133,7 @@ export class Enemy {
   update(dt, player, bounds) {
     this.flash -= dt;
     this.fireCooldown -= dt;
+    this.time += dt;
     const dx = player.x - this.x;
     const dy = player.y - this.y;
     const dist = Math.hypot(dx, dy) || 1;
@@ -179,7 +181,6 @@ export class Enemy {
       }
     }
 
-    this.time = (this.time || 0) + dt;
     this.angle += dt * (this.type === 'pulsar' ? 1.6 : 1.1);
     this.x += vx * dt;
     this.y += vy * dt;
